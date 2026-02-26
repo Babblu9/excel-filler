@@ -31,9 +31,15 @@ export async function generateDoctyExcel(data) {
 
             revSheet.getCell(`${rMap.columns.name}${rRowIdx}`).value = service.name;
 
-            // Revert back to single Total Month * Branch multiplier
-            const units = service.totalUnits || service.baseUnits || 0;
-            const baseFormula = `${units}*H7`;
+            // Dynamic Formula Injection based on unitType
+            let baseFormula = '';
+            if (service.unitType === 'per_hr') {
+                baseFormula = `${service.unitsPerHr || 0}*${service.workingHours || 0}*${service.workingDays || 0}*H7`;
+            } else if (service.unitType === 'per_day') {
+                baseFormula = `${service.unitsPerDay || 0}*${service.workingDays || 0}*H7`;
+            } else {
+                baseFormula = `${service.unitsPerMonth || service.baseUnits || 0}*H7`;
+            }
             revSheet.getCell(`${rMap.columns.baseUnits}${rRowIdx}`).value = { formula: baseFormula };
 
             revSheet.getCell(`${rMap.columns.price}${rRowIdx}`).value = service.price;
