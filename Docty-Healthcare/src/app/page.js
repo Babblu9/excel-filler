@@ -12,8 +12,8 @@ export default function ExcelGenerator() {
     const [doctyBranches, setDoctyBranches] = useState({ initial: 1, totalMonths: 72 });
     const [doctyTaxRate, setDoctyTaxRate] = useState(25.17);
     const [doctyServices, setDoctyServices] = useState([
-        { name: "General Consultation", streamName: "Clinical", subStreamName: "Consult", baseUnits: 500, price: 1500, active: true },
-        { name: "Blood Test", streamName: "Diagnostics", subStreamName: "Pathology", baseUnits: 300, price: 800, active: true }
+        { name: "General Consultation", streamName: "Clinical", subStreamName: "Consult", unitType: "per_day", unitsPerDay: 20, workingDays: 30, price: 1500, active: true },
+        { name: "Blood Test", streamName: "Diagnostics", subStreamName: "Pathology", unitType: "per_month", unitsPerMonth: 300, price: 800, active: true }
     ]);
     const [doctyExpenses, setDoctyExpenses] = useState([
         { name: "Rent", category: "Utilities", amount: 50000, perBranch: true, active: true },
@@ -141,15 +141,33 @@ export default function ExcelGenerator() {
 
                         <h3>💰 Services (Revenue)</h3>
                         {doctyServices.map((svc, idx) => (
-                            <div key={idx} style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center' }}>
-                                <input placeholder="Service Name" value={svc.name} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].name = e.target.value; setDoctyServices(newSvs); }} style={{ padding: '8px', flex: '1' }} />
+                            <div key={idx} style={{ display: 'flex', gap: '10px', marginBottom: '10px', alignItems: 'center', flexWrap: 'wrap', padding: '10px', border: '1px solid #ddd', borderRadius: '4px', background: '#fff' }}>
+                                <input placeholder="Service Name" value={svc.name} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].name = e.target.value; setDoctyServices(newSvs); }} style={{ padding: '8px', flex: '1', minWidth: '150px' }} />
                                 <input placeholder="Stream" value={svc.streamName} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].streamName = e.target.value; setDoctyServices(newSvs); }} style={{ padding: '8px', width: '120px' }} />
-                                <div><small>Units: </small><input type="number" value={svc.baseUnits} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].baseUnits = Number(e.target.value); setDoctyServices(newSvs); }} style={{ padding: '8px', width: '80px' }} /></div>
+
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', background: '#f0f0f0', padding: '5px', borderRadius: '4px' }}>
+                                    <select value={svc.unitType} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].unitType = e.target.value; setDoctyServices(newSvs); }} style={{ padding: '6px' }}>
+                                        <option value="per_month">Monthly Fixed</option>
+                                        <option value="per_day">Daily Rate</option>
+                                    </select>
+
+                                    {svc.unitType === 'per_day' && (
+                                        <>
+                                            <input type="number" placeholder="Units/Day" value={svc.unitsPerDay || 10} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].unitsPerDay = Number(e.target.value); setDoctyServices(newSvs); }} style={{ padding: '6px', width: '80px' }} title="Units per day" />
+                                            <span style={{ fontSize: '12px' }}>×</span>
+                                            <input type="number" placeholder="Days" value={svc.workingDays || 30} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].workingDays = Number(e.target.value); setDoctyServices(newSvs); }} style={{ padding: '6px', width: '60px' }} title="Working days per month" />
+                                        </>
+                                    )}
+                                    {svc.unitType === 'per_month' && (
+                                        <input type="number" placeholder="Total/Month" value={svc.unitsPerMonth || 300} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].unitsPerMonth = Number(e.target.value); setDoctyServices(newSvs); }} style={{ padding: '6px', width: '100px' }} title="Total units per month" />
+                                    )}
+                                </div>
+
                                 <div><small>Price: </small><input type="number" value={svc.price} onChange={e => { const newSvs = [...doctyServices]; newSvs[idx].price = Number(e.target.value); setDoctyServices(newSvs); }} style={{ padding: '8px', width: '80px' }} /></div>
                                 <button onClick={() => setDoctyServices(doctyServices.filter((_, i) => i !== idx))} style={{ padding: '8px', background: '#ff4d4f', color: 'white', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>X</button>
                             </div>
                         ))}
-                        <button onClick={() => setDoctyServices([...doctyServices, { name: "", streamName: "Clinical", subStreamName: "", baseUnits: 100, price: 1000, active: true }])} style={{ padding: '8px 12px', background: '#efefef', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}>+ Add Service</button>
+                        <button onClick={() => setDoctyServices([...doctyServices, { name: "", streamName: "Clinical", subStreamName: "", unitType: "per_month", unitsPerMonth: 100, price: 1000, active: true }])} style={{ padding: '8px 12px', background: '#efefef', border: '1px solid #ccc', borderRadius: '4px', cursor: 'pointer' }}>+ Add Service</button>
 
                         <h3 style={{ marginTop: '30px' }}>🧾 Expenses (OPEX)</h3>
                         {doctyExpenses.map((exp, idx) => (

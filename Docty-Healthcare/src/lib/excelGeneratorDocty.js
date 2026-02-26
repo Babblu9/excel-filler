@@ -30,7 +30,18 @@ export async function generateDoctyExcel(data) {
             if (rRowIdx > rMap.maxRows) break;
 
             revSheet.getCell(`${rMap.columns.name}${rRowIdx}`).value = service.name;
-            revSheet.getCell(`${rMap.columns.baseUnits}${rRowIdx}`).value = service.baseUnits;
+
+            // Formula Injection
+            if (service.unitType === 'per_day') {
+                // e.g. =20*30*H7
+                const baseFormula = `${service.unitsPerDay}*${service.workingDays}*H7`;
+                revSheet.getCell(`${rMap.columns.baseUnits}${rRowIdx}`).value = { formula: baseFormula };
+            } else {
+                // e.g. =300*H7 (we assume fixed monthly scales per branch like unit formulas did)
+                const baseFormula = `${service.unitsPerMonth || service.baseUnits}*H7`;
+                revSheet.getCell(`${rMap.columns.baseUnits}${rRowIdx}`).value = { formula: baseFormula };
+            }
+
             revSheet.getCell(`${rMap.columns.price}${rRowIdx}`).value = service.price;
             rRowIdx++;
         }
